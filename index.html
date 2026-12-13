@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 모임 기록</title>
+<meta property="og:title" content="우리 모임 기록">
+<meta property="og:description" content="지난 모임과 투표 목록">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e0;--accent:#2f5d50}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:28px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:6px 0 28px}
+.year{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.08em;margin:28px 0 10px}
+ul{list-style:none;padding:0;display:grid;gap:10px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:84px 1fr;gap:4px 14px;align-items:baseline}
+time{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.t{font-size:17px;font-weight:600}
+.p{grid-column:2;color:var(--sub);font-size:14px}
+.empty{color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<h1>우리 모임 기록</h1>
+<p class="lead">지난 모임과 투표를 날짜순으로 모아 둡니다.</p>
+<div id="list"><p class="empty">불러오는 중…</p></div>
+</main>
+<script>
+const fmt=d=>{const [y,m,day]=d.split('-');return Number(m)+'월 '+Number(day)+'일'};
+fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(list=>{
+  const host=document.getElementById('list');host.replaceChildren();
+  if(!list.length){host.innerHTML='<p class="empty">아직 기록이 없습니다.</p>';return}
+  list.sort((a,b)=>b.date.localeCompare(a.date));
+  const byYear={};list.forEach(e=>(byYear[e.date.slice(0,4)]??=[]).push(e));
+  Object.keys(byYear).sort().reverse().forEach(y=>{
+    const h=document.createElement('p');h.className='year';h.textContent=y;host.append(h);
+    const ul=document.createElement('ul');host.append(ul);
+    byYear[y].forEach(e=>{const li=document.createElement('li');
+      const t=document.createElement('time');t.dateTime=e.date;t.textContent=fmt(e.date);
+      const n=document.createElement('span');n.className='t';n.textContent=e.title;
+      const p=document.createElement('span');p.className='p';p.textContent=e.place;
+      li.append(t,n,p);ul.append(li)});
+  });
+}).catch(()=>{document.getElementById('list').innerHTML='<p class="empty">목록을 불러오지 못했습니다.</p>'});
+</script>
+</body>
+</html>
